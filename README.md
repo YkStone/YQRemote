@@ -89,9 +89,11 @@ python -c "from main import app; print(app.title)"
 
 ![Страница входа](docs/screenshots/login.png)
 
-### Главная панель
+### Настройки
 
-![Главная панель](docs/screenshots/dashboard.png)
+![Настройки — экран 1](docs/screenshots/setting_1.png)
+
+![Настройки — экран 2](docs/screenshots/setting_2.png)
 
 ### Мониторинг компьютера
 
