@@ -1,0 +1,10 @@
+# YQ Remote v0.3
+# pip install -r requirements.txt
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+anyio==4.3.0
+psutil==5.9.8
+python-multipart==0.0.9
+pycaw>=20230407
+comtypes>=1.4.0
+# Jinja2 удалён (не используется в v0.2)

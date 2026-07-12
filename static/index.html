@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>YQ Remote</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=premium-glass-1" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════
+       ЭКРАН ЛОГИНА
+  ═══════════════════════════════════ -->
+  <div id="login-screen" class="screen-login">
+
+    <div class="login-wrap">
+      <div class="login-brand">
+        <span class="brand-yq">YQ</span><span class="brand-remote">Remote</span>
+      </div>
+      <p class="login-hint">Введите PIN-код</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <span class="dot" id="d0"></span>
+        <span class="dot" id="d1"></span>
+        <span class="dot" id="d2"></span>
+        <span class="dot" id="d3"></span>
+        <span class="dot" id="d4"></span>
+        <span class="dot" id="d5"></span>
+      </div>
+
+      <div id="login-msg" class="login-msg" role="alert" aria-live="polite"></div>
+
+      <div class="numpad" role="group" aria-label="Цифровая клавиатура">
+        <button class="key" onclick="pi('1')" aria-label="1">1</button>
+        <button class="key" onclick="pi('2')" aria-label="2">2</button>
+        <button class="key" onclick="pi('3')" aria-label="3">3</button>
+        <button class="key" onclick="pi('4')" aria-label="4">4</button>
+        <button class="key" onclick="pi('5')" aria-label="5">5</button>
+        <button class="key" onclick="pi('6')" aria-label="6">6</button>
+        <button class="key" onclick="pi('7')" aria-label="7">7</button>
+        <button class="key" onclick="pi('8')" aria-label="8">8</button>
+        <button class="key" onclick="pi('9')" aria-label="9">9</button>
+        <button class="key key-icon" onclick="pc()" aria-label="Очистить">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-5.41 8L16 13.41 14.59 15 13 13.41 11.41 15 10 13.41 11.59 12 10 10.59 11.41 9.17 13 10.76 14.59 9.17 16 10.59z"/></svg>
+        </button>
+        <button class="key" onclick="pi('0')" aria-label="0">0</button>
+        <button class="key key-icon" onclick="pb()" aria-label="Удалить">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12z"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════
+       ОСНОВНОЕ ПРИЛОЖЕНИЕ
+  ═══════════════════════════════════ -->
+  <div id="app" class="app hidden">
+
+    <!-- HEADER -->
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <span class="brand-yq">YQ</span><span class="brand-remote">Remote</span>
+      </div>
+      <div class="header-center">
+        <div class="hdr-status-line">
+          <span id="hdr-status-dot" class="hdr-status-dot offline" aria-hidden="true"></span>
+          <span id="hdr-status-text" class="hdr-status-text">Connecting</span>
+        </div>
+        <div class="hdr-meta-line">
+          <span id="hdr-pcname" class="hdr-pcname">—</span>
+          <span class="hdr-sep" aria-hidden="true">•</span>
+          <span id="hdr-address" class="hdr-address">—</span>
+          <span id="hdr-battery" class="hdr-battery hidden">—</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="conn-dot" class="conn-dot offline" title="Статус соединения" aria-label="Статус соединения"></span>
+        <button class="hdr-btn" onclick="showSettings()" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+        <button class="hdr-btn" onclick="doLogout()" aria-label="Выйти" title="Выйти">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLL AREA -->
+    <main class="app-main" role="main">
+
+      <!-- ── SECTION 1: System Status ── -->
+      <section class="section" aria-labelledby="sec-status-title">
+        <h2 class="sec-title" id="sec-status-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          System Status
+        </h2>
+
+        <div class="status-grid">
+
+          <div class="status-card" aria-label="Загрузка процессора">
+            <div class="sc-header">
+              <svg class="sc-icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M9.5 3H8V1H6v2H4V1H2v2H1v1.5A2.5 2.5 0 013.5 7v10A2.5 2.5 0 011 19.5V21h1v2h2v-2h2v2h2v-2h1.5A2.5 2.5 0 0112 18.5V8h4.5A2.5 2.5 0 0119 5.5V4h2V2h-2V1h-2v1h-2V1h-2v1H9.5zM3.5 8.5h5v7h-5v-7z"/></svg>
+              <span class="sc-label">CPU</span>
+            </div>
+            <span class="sc-value" id="cpu-val">—</span>
+            <div class="sc-bar-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="CPU">
+              <div class="sc-bar sc-bar-cpu" id="cpu-bar"></div>
+            </div>
+          </div>
+
+          <div class="status-card" aria-label="Использование памяти">
+            <div class="sc-header">
+              <svg class="sc-icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M4 4h16v12H4V4zm2 2v8h12V6H6zm-2 10v2h2v-2H4zm4 0v2h2v-2H8zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg>
+              <span class="sc-label">RAM</span>
+            </div>
+            <span class="sc-value" id="ram-val">—</span>
+            <div class="sc-bar-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="RAM">
+              <div class="sc-bar sc-bar-ram" id="ram-bar"></div>
+            </div>
+            <span class="sc-sub" id="ram-sub">—</span>
+          </div>
+
+          <div class="status-card battery-card" id="battery-card" aria-label="Состояние батареи">
+            <div class="sc-header">
+              <svg class="sc-icon battery-icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M16 4H4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-1h2a2 2 0 002-2V9a2 2 0 00-2-2V6a2 2 0 00-2-2zm0 14H4V6h12v12zm4-3h-2V9h2v6zM7 8h5l-2 3h3l-6 5 2-4H7V8z"/></svg>
+              <span class="sc-label">Battery</span>
+              <span class="battery-state" id="battery-state">—</span>
+            </div>
+            <span class="sc-value" id="battery-val">—</span>
+            <div class="sc-bar-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Battery">
+              <div class="sc-bar battery-bar" id="battery-bar"></div>
+            </div>
+            <span class="sc-sub" id="battery-time">Данные батареи недоступны</span>
+          </div>
+
+          <div class="status-card status-card-wide" aria-label="Информация о системе">
+            <div class="sc-row">
+              <div class="sc-info-item">
+                <span class="sc-info-label">Компьютер</span>
+                <span class="sc-info-value" id="stat-pcname">—</span>
+              </div>
+              <div class="sc-info-item">
+                <span class="sc-info-label">Статус</span>
+                <span class="sc-info-value online-text" id="stat-online">Онлайн</span>
+              </div>
+            </div>
+            <span class="sc-upd" id="upd-time">Обновляется…</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── SECTION 2: Media Control ── -->
+      <section class="section" aria-labelledby="sec-media-title">
+        <h2 class="sec-title" id="sec-media-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          Media Control
+        </h2>
+
+        <div class="media-row" role="group" aria-label="Управление воспроизведением">
+          <button class="media-btn" onclick="doAction('prev')" aria-label="Предыдущий трек">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            <span class="media-label">Prev</span>
+          </button>
+          <button class="media-btn media-btn-play" onclick="doAction('play_pause')" aria-label="Воспроизведение / Пауза">
+            <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" width="36" height="36"><path d="M8 5v14l11-7z"/></svg>
+            <span class="media-label">Play / Pause</span>
+          </button>
+          <button class="media-btn" onclick="doAction('next')" aria-label="Следующий трек">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>
+            <span class="media-label">Next</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ── SECTION 3: Volume ── -->
+      <section class="section" aria-labelledby="sec-vol-title">
+        <h2 class="sec-title" id="sec-vol-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          Volume
+        </h2>
+
+        <!-- Mute button + level display -->
+        <div class="vol-header">
+          <button class="vol-mute-icon" id="vol-mute-icon" onclick="doVolMute()" aria-label="Mute / Unmute">
+            <!-- icon injected by JS -->
+            <svg id="vol-icon-svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77 0-4.28-2.99-7.86-7-8.77z"/></svg>
+          </button>
+          <span class="vol-level-display" id="vol-level-display" aria-live="polite">50%</span>
+        </div>
+
+        <!-- Snap labels -->
+        <div class="vol-snap-labels" aria-hidden="true">
+          <span>0</span>
+          <span>30</span>
+          <span>50</span>
+          <span>70</span>
+          <span>100</span>
+        </div>
+
+        <!-- Custom slider -->
+        <div class="vol-control-row">
+          <span class="vol-edge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg>
+          </span>
+          <div class="vol-track-container" id="vol-track-container"
+               role="slider" tabindex="0"
+               aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="vol-track-bg"></div>
+            <div class="vol-track-active" id="vol-track-active" style="width:50%"></div>
+            <!-- snap dots -->
+            <div class="vol-snap-dot" style="left:0%"   data-val="0"  ></div>
+            <div class="vol-snap-dot" style="left:30%"  data-val="30" ></div>
+            <div class="vol-snap-dot" style="left:50%"  data-val="50" ></div>
+            <div class="vol-snap-dot" style="left:70%"  data-val="70" ></div>
+            <div class="vol-snap-dot" style="left:100%" data-val="100"></div>
+            <!-- thumb -->
+            <div class="vol-thumb" id="vol-thumb" style="left:50%"></div>
+          </div>
+          <span class="vol-edge-icon vol-edge-icon-loud" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77 0-4.28-2.99-7.86-7-8.77z"/></svg>
+          </span>
+        </div>
+
+        <!-- Hidden native input for accessibility/keyboard -->
+        <input type="range" id="vol-slider-native"
+               class="vol-slider-native"
+               min="0" max="100" value="50" step="1"
+               aria-hidden="true" tabindex="-1" />
+
+      </section>
+
+      <!-- ── SECTION 4: Power ── -->
+      <section class="section" aria-labelledby="sec-power-title">
+        <h2 class="sec-title" id="sec-power-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+          Power
+        </h2>
+
+        <div class="power-grid" role="group" aria-label="Управление питанием">
+
+          <button class="power-btn power-lock" onclick="doAction('lock')" aria-label="Заблокировать экран">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            <span>Заблокировать</span>
+          </button>
+
+          <button class="power-btn power-sleep" onclick="confirmAction('sleep','Перевести ПК в режим сна?')" aria-label="Режим сна">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21.91 2 2.36 2 3.99C16 17.87 14.1 20 11.5 20S7 17.87 7 15.23c0-1.63.79-3.08 2-3.99zM11.5 18c1.38 0 2.5-1.35 2.5-3 0-1.22-.7-2.3-1.77-2.73L11 11.91V7.5c0-.28-.22-.5-.5-.5s-.5.22-.5.5v4.41l-1.23.36C7.7 12.7 7 13.78 7 15c0 1.65 1.12 3 2.5 3z"/></svg>
+            <span>Сон</span>
+          </button>
+
+          <button class="power-btn power-reboot" onclick="confirmAction('reboot','Перезагрузить ПК?\n10 секунд до перезагрузки.')" aria-label="Перезагрузить">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Перезагрузить</span>
+          </button>
+
+          <button class="power-btn power-shutdown" onclick="confirmAction('shutdown','Выключить ПК?\n10 секунд до выключения.')" aria-label="Выключить">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+            <span>Выключить</span>
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- ── SECTION 5: Quick Actions ── -->
+      <section class="section running-apps-section" aria-labelledby="sec-running-apps-title">
+        <div class="section-head-row">
+          <h2 class="sec-title" id="sec-running-apps-title">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M4 5a2 2 0 012-2h12a2 2 0 012 2v3H4V5zm0 5h7v11H6a2 2 0 01-2-2v-9zm9 11V10h7v9a2 2 0 01-2 2h-5z"/></svg>
+            Running Apps
+          </h2>
+          <button class="section-link-btn" onclick="showAppsManager()">Open Apps Manager</button>
+        </div>
+        <div id="running-apps-list" class="running-apps-list" aria-live="polite">
+          <div class="running-empty">No tracked apps running</div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="sec-quick-title">
+        <h2 class="sec-title" id="sec-quick-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93s-3.05 7.44-7 7.93v2.02c5.05-.5 9-4.76 9-9.95S18.05 2.55 13 2.05zM11 2.05C5.95 2.55 2 6.81 2 12s3.95 9.45 9 9.95V19.93c-3.95-.49-7-3.85-7-7.93s3.05-7.44 7-7.93V2.05zM12 6l-5 6h4v6l5-6h-4z"/></svg>
+          Quick Actions
+        </h2>
+
+        <div class="quick-grid" role="group" aria-label="Быстрые действия">
+
+          <button class="quick-btn" onclick="doRefresh()" aria-label="Обновить статус">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Refresh</span>
+          </button>
+
+          <button class="quick-btn" onclick="doPing()" aria-label="Проверить соединение">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <span>Ping</span>
+          </button>
+
+          <button class="quick-btn" onclick="checkWakeStatus()" aria-label="Статус пробуждения">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            <span>Wake Status</span>
+          </button>
+
+        </div>
+
+        <div id="quick-log" class="quick-log" role="status" aria-live="polite">Готов к работе</div>
+
+      </section>
+
+      <!-- BOTTOM PADDING -->
+      <div style="height: 16px"></div>
+
+    </main>
+
+  </div><!-- /app -->
+
+
+  <!-- ═══════════════════════════════════
+       MODAL CONFIRMATION
+  ═══════════════════════════════════ -->
+  <div id="apps-overlay" class="apps-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="apps-title">
+    <div class="apps-header">
+      <button class="settings-back" onclick="hideAppsManager()" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="settings-title" id="apps-title">Apps Manager</span>
+      <span class="settings-version" id="apps-count">0 apps</span>
+    </div>
+    <div class="apps-body">
+      <section class="apps-toolbar" aria-label="Search apps">
+        <div class="apps-search-wrap">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M9.5 3a6.5 6.5 0 015.17 10.45l4.44 4.44-1.42 1.42-4.44-4.44A6.5 6.5 0 119.5 3zm0 2a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/></svg>
+          <input id="apps-search" class="apps-search" type="search" placeholder="Search apps" autocomplete="off" />
+        </div>
+      </section>
+      <div id="apps-grid" class="apps-grid" aria-live="polite">
+        <div class="apps-empty">Loading apps...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-icon" id="modal-icon" aria-hidden="true"></div>
+      <h3 class="modal-title" id="modal-title">Подтверждение</h3>
+      <p class="modal-msg" id="modal-msg"></p>
+      <div class="modal-btns">
+        <button class="modal-cancel" onclick="modalClose()" aria-label="Отмена">Отмена</button>
+        <button class="modal-confirm" id="modal-confirm-btn" onclick="modalConfirm()" aria-label="Подтвердить">Выполнить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+  <!-- ═══════════════════════════════════
+       SETTINGS OVERLAY
+  ═══════════════════════════════════ -->
+  <div id="settings-overlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-label="Настройки">
+
+    <!-- Settings Header -->
+    <div class="settings-header">
+      <button class="settings-back" onclick="hideSettings()" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="settings-title">Настройки</span>
+      <span class="settings-version" id="settings-ver">v—</span>
+    </div>
+
+    <!-- Settings Body -->
+    <div class="settings-body">
+
+      <!-- ── PC Name ── -->
+      <section class="settings-section">
+        <h3 class="settings-sec-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+          Компьютер
+        </h3>
+        <div class="settings-row">
+          <div class="settings-field-wrap">
+            <label class="settings-label" for="inp-pcname">Имя компьютера</label>
+            <input
+              type="text" id="inp-pcname" class="settings-input"
+              placeholder="Например: Gaming PC"
+              maxlength="32" autocomplete="off"
+            />
+          </div>
+          <button class="settings-save-btn" onclick="savePcName()" aria-label="Сохранить имя">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Network access -->
+      <section class="settings-section">
+        <h3 class="settings-sec-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M12 3C7.58 3 4 6.58 4 11c0 5.25 8 10 8 10s8-4.75 8-10c0-4.42-3.58-8-8-8zm0 11.5A3.5 3.5 0 1112 7a3.5 3.5 0 010 7.5z"/></svg>
+          Доступ к YQRemote
+        </h3>
+        <p class="settings-hint">Открывайте адрес в браузере телефона. Для удалённого доступа Tailscale должен быть включён на обоих устройствах.</p>
+        <div class="access-url-list">
+          <div class="access-url-row">
+            <div class="access-url-label">
+              <span>Local Wi-Fi URL</span>
+              <small>Та же локальная сеть</small>
+            </div>
+            <code id="local-access-url" class="access-url">Определяется…</code>
+          </div>
+          <div class="access-url-row">
+            <div class="access-url-label">
+              <span>Tailscale URL</span>
+              <small>Приватная tailnet-сеть</small>
+            </div>
+            <code id="tailscale-access-url" class="access-url">Определяется…</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PIN ── -->
+      <section class="settings-section">
+        <h3 class="settings-sec-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          Безопасность
+        </h3>
+        <p class="settings-hint">Для смены PIN нужно ввести текущий PIN и новый (6 цифр).</p>
+        <div class="settings-pin-grid">
+          <div class="settings-field-wrap">
+            <label class="settings-label" for="inp-pin-current">Текущий PIN</label>
+            <div class="settings-pin-wrap">
+              <input
+                type="password" id="inp-pin-current" class="settings-input"
+                placeholder="••••••" maxlength="6"
+                inputmode="numeric" pattern="[0-9]*" autocomplete="current-password"
+              />
+              <button class="settings-eye-btn" onclick="togglePinVis('inp-pin-current', this)" aria-label="Показать/скрыть PIN" tabindex="-1">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="settings-field-wrap">
+            <label class="settings-label" for="inp-pin-new">Новый PIN</label>
+            <div class="settings-pin-wrap">
+              <input
+                type="password" id="inp-pin-new" class="settings-input"
+                placeholder="••••••" maxlength="6"
+                inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"
+              />
+              <button class="settings-eye-btn" onclick="togglePinVis('inp-pin-new', this)" aria-label="Показать/скрыть PIN" tabindex="-1">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="pin-change-msg" class="settings-msg" role="alert" aria-live="polite"></div>
+        <button class="settings-action-btn" onclick="savePin()" id="btn-save-pin">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          Сохранить PIN
+        </button>
+      </section>
+
+      <!-- ── Features ── -->
+      <section class="settings-section">
+        <h3 class="settings-sec-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93s-3.05 7.44-7 7.93v2.02c5.05-.5 9-4.76 9-9.95S18.05 2.55 13 2.05zM11 2.05C5.95 2.55 2 6.81 2 12s3.95 9.45 9 9.95V19.93c-3.95-.49-7-3.85-7-7.93s3.05-7.44 7-7.93V2.05zM12 6l-5 6h4v6l5-6h-4z"/></svg>
+          Управление функциями
+        </h3>
+        <p class="settings-hint">Отключённые функции будут заблокированы на сервере — кнопки в UI останутся, но вернут ошибку.</p>
+
+        <div class="feature-list" role="group" aria-label="Функции">
+
+          <div class="feature-row" id="feat-row-lock">
+            <div class="feature-info">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+              <div>
+                <span class="feature-name">Lock Screen</span>
+                <span class="feature-desc">Блокировка экрана</span>
+              </div>
+            </div>
+            <label class="toggle" aria-label="Lock Screen">
+              <input type="checkbox" id="feat-lock" onchange="toggleFeature('lock', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="feature-row" id="feat-row-volume">
+            <div class="feature-info">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+              <div>
+                <span class="feature-name">Volume Control</span>
+                <span class="feature-desc">Громкость, Mute</span>
+              </div>
+            </div>
+            <label class="toggle" aria-label="Volume Control">
+              <input type="checkbox" id="feat-volume" onchange="toggleFeature('volume', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="feature-row" id="feat-row-media">
+            <div class="feature-info">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <div>
+                <span class="feature-name">Media Control</span>
+                <span class="feature-desc">Play/Pause, Prev, Next, DND</span>
+              </div>
+            </div>
+            <label class="toggle" aria-label="Media Control">
+              <input type="checkbox" id="feat-media" onchange="toggleFeature('media', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="feature-row" id="feat-row-shutdown">
+            <div class="feature-info">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+              <div>
+                <span class="feature-name">Shutdown / Reboot / Sleep</span>
+                <span class="feature-desc">Управление питанием</span>
+              </div>
+            </div>
+            <label class="toggle" aria-label="Shutdown / Reboot / Sleep">
+              <input type="checkbox" id="feat-shutdown" onchange="toggleFeature('shutdown', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="feature-row" id="feat-row-apps">
+            <div class="feature-info">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
+              <div>
+                <span class="feature-name">App Launch</span>
+                <span class="feature-desc">Запуск приложений</span>
+              </div>
+            </div>
+            <label class="toggle" aria-label="App Launch">
+              <input type="checkbox" id="feat-apps" onchange="toggleFeature('apps', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Agent Status ── -->
+      <section class="settings-section">
+        <h3 class="settings-sec-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          Windows Agent
+        </h3>
+        <div class="agent-status-card" id="agent-status-card">
+          <div class="agent-status-row">
+            <span class="agent-dot" id="agent-dot"></span>
+            <span class="agent-status-text" id="agent-status-text">Загрузка…</span>
+          </div>
+          <div class="agent-meta" id="agent-meta"></div>
+        </div>
+      </section>
+
+      <div style="height: 24px"></div>
+    </div><!-- /settings-body -->
+  </div><!-- /settings-overlay -->
+
+  <script src="/static/js/app.js?v=premium-glass-1"></script>
+</body>
+</html>
