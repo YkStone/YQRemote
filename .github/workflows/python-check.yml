@@ -1,0 +1,31 @@
+name: Python check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-check:
+    runs-on: windows-latest
+    env:
+      YQREMOTE_DEMO_MODE: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile Python sources
+        run: python -m compileall .
+
+      - name: Import FastAPI application
+        run: python -c "from main import app; print(app.title)"
+
