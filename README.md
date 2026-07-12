@@ -85,10 +85,21 @@ python -c "from main import app; print(app.title)"
 
 ## Скриншоты
 
-Безопасный скриншот интерфейса будет добавлен в `docs/screenshots/`. Перед публикацией проверьте изображение на имена устройств, IP-адреса и другие личные сведения.
+### Вход в систему
 
-<!-- Будущий безопасный скриншот: docs/screenshots/interface.png -->
+![Страница входа](docs/screenshots/login.png)
 
+### Главная панель
+
+![Главная панель](docs/screenshots/dashboard.png)
+
+### Мониторинг компьютера
+
+![Мониторинг](docs/screenshots/monitoring.png)
+
+### Управление
+
+![Управление](docs/screenshots/controls.png)
 ## Автор
 
 YQ
